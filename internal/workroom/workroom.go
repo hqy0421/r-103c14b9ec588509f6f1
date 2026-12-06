@@ -7,6 +7,7 @@ import (
 	"slices"
 	"sync"
 
+	"ribbonrelay/internal/band"
 	"ribbonrelay/internal/proof"
 	"ribbonrelay/internal/weave"
 )
@@ -46,6 +47,12 @@ type order struct {
 	plan   weave.Plan
 	loom   *proof.Loom
 	cursor int
+
+	// bandSpec and bandSpans are set for segmented ribbon orders. When set,
+	// batch proof compares against segment-local phases and annotates every
+	// difference with its segment and local pick.
+	bandSpec  *band.Spec
+	bandSpans []band.Span
 }
 
 type Room struct {
@@ -77,6 +84,37 @@ func (r *Room) Open(target weave.Job) (Status, error) {
 	o := &order{target: target, plan: plan, loom: loom}
 	r.orders[id] = o
 	return o.status(id), nil
+}
+
+// OpenBand opens a segmented ribbon order. The compiled plan is a continuous
+// pick stream just like a plain order; segment metadata only changes how batch
+// proof locates deviations.
+func (r *Room) OpenBand(spec band.Spec) (Status, band.Plan, error) {
+	spec = band.Clone(spec)
+	plan, err := band.Compile(spec)
+	if err != nil {
+		return Status{}, band.Plan{}, err
+	}
+	loom, err := proof.New(plan.Header, spec.FloatLimit)
+	if err != nil {
+		return Status{}, band.Plan{}, err
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.orders) == MaxSessions {
+		return Status{}, band.Plan{}, ErrCapacity
+	}
+	id := fmt.Sprintf("band-%d", len(r.orders)+1)
+	o := &order{
+		target:    weave.Job{Chart: spec.Segments[0].Chart, Window: plan.Header.Window, StartSide: spec.StartSide, FloatLimit: spec.FloatLimit},
+		plan:      plan.Plan,
+		loom:      loom,
+		bandSpec:  &spec,
+		bandSpans: plan.Segments,
+	}
+	r.orders[id] = o
+	return o.status(id), plan, nil
 }
 
 func (r *Room) Read(id string) (Status, error) {
@@ -114,7 +152,21 @@ func (r *Room) Advance(id string, cursor, count int) (Batch, error) {
 			return Batch{}, err
 		}
 		report.Rows = append(report.Rows, row)
-		report.Differences = append(report.Differences, proof.Compare(o.target.Chart, o.target.Window.Left, row)...)
+		var differences []proof.Difference
+		if o.bandSpec != nil {
+			differences = band.CompareRow(*o.bandSpec, o.bandSpans, row)
+			for i := range differences {
+				ref, ok := band.Locate(o.bandSpans, o.bandSpec.Window.FirstPick, differences[i].Pick)
+				if !ok {
+					return Batch{}, fmt.Errorf("pick %d lies outside the band segments", differences[i].Pick)
+				}
+				segmentRef := ref
+				differences[i].Segment = &segmentRef
+			}
+		} else {
+			differences = proof.Compare(o.target.Chart, o.target.Window.Left, row)
+		}
+		report.Differences = append(report.Differences, differences...)
 		report.Floats = append(report.Floats, closed...)
 	}
 

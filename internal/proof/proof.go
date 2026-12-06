@@ -23,11 +23,25 @@ type Float struct {
 	Open      bool   `json:"open"`
 }
 
+// SegmentRef locates a pick inside a segmented order: which segment and which
+// pick within that segment (plus the flower copy when the segment repeats a
+// flower). All pick coordinates inside SegmentRef are zero-based local to the
+// segment unless noted otherwise.
+type SegmentRef struct {
+	Index       int    `json:"segment_index"`
+	Name        string `json:"segment"`
+	Kind        string `json:"segment_kind"`
+	Pick        int    `json:"segment_pick"`
+	FlowerIndex int    `json:"flower_index,omitempty"`
+	FlowerPick  int    `json:"flower_pick,omitempty"`
+}
+
 type Difference struct {
-	Pick     int        `json:"pick"`
-	End      int        `json:"end"`
-	Expected draft.Cell `json:"expected"`
-	Actual   draft.Cell `json:"actual"`
+	Pick     int         `json:"pick"`
+	End      int         `json:"end"`
+	Expected draft.Cell  `json:"expected"`
+	Actual   draft.Cell  `json:"actual"`
+	Segment  *SegmentRef `json:"segment,omitempty"`
 }
 
 type Report struct {

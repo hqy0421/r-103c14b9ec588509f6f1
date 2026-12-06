@@ -1,4 +1,5 @@
 import { readDraft, loadDraft, sample } from "./draft.mjs";
+import { bandDesk } from "./band.mjs";
 import { libraryDesk } from "./library.mjs";
 import { materialDesk } from "./materials.mjs";
 import { finishDesk } from "./finish.mjs";
@@ -180,6 +181,7 @@ const resizeDeskOpen = resizeDesk(readDraft, modelChanged, job => {
 });
 materialDesk(readDraft, modelChanged);
 finishDesk(readDraft, modelChanged);
+bandDesk();
 for (const trigger of document.querySelectorAll("[data-panel]")) {
   trigger.addEventListener("click", () => openPane(trigger.dataset.panel));
 }

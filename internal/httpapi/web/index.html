@@ -13,6 +13,7 @@
       <p class="brand">RibbonRelay</p>
       <nav aria-label="工作台工具">
         <button data-panel="studio" aria-pressed="true">织稿与工作单</button>
+        <button data-panel="band" aria-pressed="false">花段订单</button>
         <button data-panel="library" aria-pressed="false">花稿册</button>
         <button data-panel="resize" aria-pressed="false">改幅对照</button>
         <button data-panel="materials" aria-pressed="false">备纱试算</button>
@@ -62,6 +63,87 @@
             </form>
             <div id="order-view"></div>
             <div id="row-view"></div>
+          </details>
+        </section>
+      </div>
+    </section>
+    <section id="band" class="pane" hidden>
+      <div class="head">
+        <div>
+          <h1>花段订单</h1>
+          <p>订单常改引线长度：重复花段前接一次引线纹，织够指定花数后接一次收尾标记。换段保留抬经与梭位，开头加长不改第一朵花的纬色；校样按段和段内道纬指出偏差。</p>
+        </div>
+        <button type="button" id="band-reset">恢复示例花段</button>
+      </div>
+      <p id="band-status" class="status" role="status"></p>
+      <div class="board">
+        <form class="card" id="band-form">
+          <h2>分段花带设置</h2>
+          <label>整条经色循环（逗号分隔，各段共用）<input name="b_warp" value="indigo, linen, rust" required></label>
+          <div class="fields">
+            <label>左侧经号<input name="b_left" type="number" step="1" value="-1" required></label>
+            <label>经数<input name="b_width" type="number" min="1" max="256" step="1" value="5" required></label>
+            <label>第一道纬号<input name="b_first" type="number" step="1" value="0" required></label>
+            <label>起梭侧<select name="b_side"><option value="right" selected>右</option><option value="left">左</option></select></label>
+            <label>长浮线上限<input name="b_limit" type="number" min="1" max="512" step="1" value="1" required></label>
+          </div>
+
+          <fieldset class="band-block">
+            <legend>① 引线纹（重复花段前接一次，长度随订单改）</legend>
+            <label class="check"><input type="checkbox" name="b_leader_on" checked>在花段前接引线纹</label>
+            <div class="fields">
+              <label>段名<input name="b_leader_name" value="引线纹" maxlength="48"></label>
+              <label>引线长度（道）<input name="b_leader_picks" type="number" min="1" max="512" step="1" value="3" required></label>
+            </div>
+            <label>引线纬色循环（逗号分隔）<input name="b_leader_weft" value="sand" required></label>
+            <label>引线组织格（每行 U 或 D）<textarea name="b_leader_rows" rows="3" spellcheck="false" required>DDDD
+DDDD
+UUDD</textarea></label>
+          </fieldset>
+
+          <fieldset class="band-block">
+            <legend>② 重复花段（第一朵从固定配色开始）</legend>
+            <div class="fields">
+              <label>段名<input name="b_flower_name" value="主花" maxlength="48"></label>
+              <label>指定花数（朵）<input name="b_flowers" type="number" min="1" max="512" step="1" value="2" required></label>
+              <label>每花道数（0=按组织格行数）<input name="b_flower_picks" type="number" min="0" max="512" step="1" value="3" required></label>
+            </div>
+            <label>花段纬色循环（逗号分隔）<input name="b_flower_weft" value="sand, moss" required></label>
+            <label>花段组织格（每行 U 或 D）<textarea name="b_flower_rows" rows="3" spellcheck="false" required>UUDD
+UUDD
+DDUU</textarea></label>
+          </fieldset>
+
+          <fieldset class="band-block">
+            <legend>③ 收尾标记（织够花数后接一次）</legend>
+            <label class="check"><input type="checkbox" name="b_marker_on" checked>花后接收尾标记</label>
+            <div class="fields">
+              <label>段名<input name="b_marker_name" value="收尾标记" maxlength="48"></label>
+              <label>标记长度（道）<input name="b_marker_picks" type="number" min="1" max="512" step="1" value="2" required></label>
+            </div>
+            <label>标记纬色循环（逗号分隔）<input name="b_marker_weft" value="scarlet" required></label>
+            <label>标记组织格（每行 U 或 D）<textarea name="b_marker_rows" rows="2" spellcheck="false" required>UDUD
+DUDU</textarea></label>
+          </fieldset>
+
+          <div class="actions">
+            <button class="primary" type="submit">生成花段并校样</button>
+            <button type="button" id="band-order">开分段工作单</button>
+          </div>
+        </form>
+        <section class="card" aria-label="分段花带校样与实织工作单">
+          <h2>分段校样</h2>
+          <div id="band-view">
+            <p>填好三段设置后生成花段，校样会标出每一处偏差属于哪一段、段内哪道纬。</p>
+          </div>
+          <details id="band-worker" open>
+            <summary>分段实织工作单</summary>
+            <form id="band-work" class="actions">
+              <label>本批道数<input name="count" type="number" value="2" min="1" max="64" step="1" required></label>
+              <button type="submit" id="band-advance" disabled>确认本批</button>
+            </form>
+            <div id="band-order-view"></div>
+            <div id="band-row-view"></div>
           </details>
         </section>
       </div>

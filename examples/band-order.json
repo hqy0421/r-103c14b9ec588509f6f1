@@ -1,0 +1,39 @@
+{
+  "window": {"left": -1, "width": 5, "first_pick": 0},
+  "start_side": "right",
+  "float_limit": 1,
+  "warp": ["indigo", "linen", "rust"],
+  "segments": [
+    {
+      "name": "引线纹",
+      "kind": "leader",
+      "chart": {
+        "warp": ["indigo", "linen", "rust"],
+        "weft": ["sand"],
+        "rows": ["DDDD", "DDDD", "UUDD"]
+      },
+      "picks": 3
+    },
+    {
+      "name": "主花",
+      "kind": "flower",
+      "chart": {
+        "warp": ["indigo", "linen", "rust"],
+        "weft": ["sand", "moss"],
+        "rows": ["UUDD", "UUDD", "DDUU"]
+      },
+      "flowers": 2,
+      "flower_picks": 3
+    },
+    {
+      "name": "收尾标记",
+      "kind": "marker",
+      "chart": {
+        "warp": ["indigo", "linen", "rust"],
+        "weft": ["scarlet"],
+        "rows": ["UDUD", "DUDU"]
+      },
+      "picks": 2
+    }
+  ]
+}

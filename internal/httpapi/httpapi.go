@@ -27,6 +27,7 @@ func NewStudio(room *workroom.Room, library *catalog.Store) http.Handler {
 	mux := http.NewServeMux()
 	studioRoutes(mux, library)
 	workbenchRoutes(mux)
+	bandRoutes(mux, room)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})

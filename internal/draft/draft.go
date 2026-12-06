@@ -49,10 +49,10 @@ func (w Window) Validate() error {
 }
 
 func (c Chart) Validate() error {
-	if err := validateColors("warp", c.Warp); err != nil {
+	if err := ValidateColors("warp", c.Warp); err != nil {
 		return err
 	}
-	if err := validateColors("weft", c.Weft); err != nil {
+	if err := ValidateColors("weft", c.Weft); err != nil {
 		return err
 	}
 	if len(c.Rows) < 1 || len(c.Rows) > MaxTile || len(c.Rows[0]) < 1 || len(c.Rows[0]) > MaxTile {
@@ -67,7 +67,8 @@ func (c Chart) Validate() error {
 	return nil
 }
 
-func validateColors(axis string, colors []string) error {
+// ValidateColors checks a cyclic color list for one axis.
+func ValidateColors(axis string, colors []string) error {
 	if len(colors) < 1 || len(colors) > MaxTile {
 		return fmt.Errorf("%s must have 1 to %d colors", axis, MaxTile)
 	}
